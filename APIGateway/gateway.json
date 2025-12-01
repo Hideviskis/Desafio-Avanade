@@ -1,0 +1,30 @@
+{
+  "ReverseProxy": {
+    "Routes": [
+      {
+        "RouteId": "estoque",
+        "ClusterId": "estoque-cluster",
+        "Match": { "Path": "estoque/{**catch-all}" },
+        "Transforms": [ { "PathPattern": "{**catch-all}" } ]
+      },
+      {
+        "RouteId": "vendas",
+        "ClusterId": "vendas-cluster",
+        "Match": { "Path": "vendas/{**catch-all}" },
+        "Transforms": [ { "PathPattern": "{**catch-all}" } ]
+      }
+    ],
+    "Clusters": {
+      "estoque-cluster": {
+        "Destinations": {
+          "estoque": { "Address": "http://estoque.api" }
+        }
+      },
+      "vendas-cluster": {
+        "Destinations": {
+          "vendas": { "Address": "http://vendas.api" }
+        }
+      }
+    }
+  }
+}

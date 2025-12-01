@@ -1,0 +1,58 @@
+services:
+  sql-estoque:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    container_name: sql-estoque
+    environment:
+      SA_PASSWORD: "SqlServer123!"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+
+  sql-vendas:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    container_name: sql-vendas
+    environment:
+      SA_PASSWORD: "SqlServer123!"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+    ports:
+      - "1434:1433"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  estoque.api:
+    build:
+      context: .
+      dockerfile: Estoque.API/Dockerfile
+    container_name: estoque.api
+    ports:
+      - "5001:80"
+    environment:
+      ConnectionStrings__EstoqueDb: "Server=sql-estoque;Database=EstoqueDb;User=sa;Password=SqlServer123!;TrustServerCertificate=True;Encrypt=false;Connect Timeout=30"
+      ASPNETCORE_ENVIRONMENT: "Development"
+    depends_on:
+      - sql-estoque
+      - rabbitmq
+
+  vendas.api:
+    build:
+      context: .
+      dockerfile: Venda.API/Dockerfile
+    container_name: vendas.api
+    ports:
+      - "5002:80"
+    environment:
+      ConnectionStrings__VendasDb: "Server=sql-vendas;Database=VendasDb;User=sa;Password=SqlServer123!;TrustServerCertificate=True;Encrypt=false;Connect Timeout=30"
+      ASPNETCORE_ENVIRONMENT: "Development"
+    depends_on:
+      - sql-vendas
+      - rabbitmq
